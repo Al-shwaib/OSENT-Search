@@ -1,180 +1,33 @@
 """Declarative site definitions for username/person scans.
 
-Sherlock/WhatsMyName style: each site declares how to build a profile URL
-and how to decide whether the account exists (status code and/or text
-markers that indicate "not found").
+Sites are defined in ``sites.json`` so contributors can add platforms
+without touching Python code. Each site declares how to build a profile
+URL and how to decide whether the account exists:
+
+- ``probe``: a JSON API check (``json_key``, ``json_list``,
+  ``json_key_path``) used where HTML pages are unreliable.
+- ``fingerprint``: require the username to appear in the page body before
+  reporting ``found`` — cuts false positives on login-wall pages.
+- ``not_found_status`` / ``not_found_text``: markers for "account absent".
+- ``requires_login``: the platform blocks anonymous checks; reported as
+  ``error`` with an explanatory message instead of a false "found".
 """
 
+import json
+import logging
+import os
 from urllib.parse import quote
 
-SITES = [
-    {
-        "name": "GitHub",
-        "category": "development",
-        "url": "https://github.com/{u}",
-        "error_status": 404,
-    },
-    {
-        "name": "GitLab",
-        "category": "development",
-        "url": "https://gitlab.com/{u}",
-        "error_status": [],
-        "error_text": ["Page not found", "Sign in to GitLab"],
-        "request_headers": {"Accept": "application/json"},
-        "json_url": "https://gitlab.com/api/v4/users?username={u}",
-        "json_probe": list,
-    },
-    {
-        "name": "Reddit",
-        "category": "social",
-        "url": "https://www.reddit.com/user/{u}",
-        "json_url": "https://www.reddit.com/user/{u}/about.json",
-        "error_status": [404],
-        "error_text": ["page not found"],
-    },
-    {
-        "name": "Instagram",
-        "category": "social",
-        "url": "https://www.instagram.com/{u}/",
-        "error_status": [404],
-        "error_text": ["Sorry, this page isn't available"],
-    },
-    {
-        "name": "TikTok",
-        "category": "social",
-        "url": "https://www.tiktok.com/@{u}",
-        "error_status": [],
-        "error_text": ["Couldn't find this account"],
-    },
-    {
-        "name": "Steam",
-        "category": "gaming",
-        "url": "https://steamcommunity.com/id/{u}",
-        "error_text": ["The specified profile could not be found"],
-    },
-    {
-        "name": "SoundCloud",
-        "category": "music",
-        "url": "https://soundcloud.com/{u}",
-        "error_text": ["We can't find that user", "can’t find that user"],
-    },
-    {
-        "name": "Telegram",
-        "category": "messaging",
-        "url": "https://t.me/{u}",
-        "not_found_text": ["<tgme_page_not_found>"],
-    },
-    {
-        "name": "X (Twitter)",
-        "category": "social",
-        "url": "https://x.com/{u}",
-        "error_status": [],
-        "error_text": [],
-    },
-    {
-        "name": "Pinterest",
-        "category": "social",
-        "url": "https://www.pinterest.com/{u}/",
-        "error_status": [404],
-    },
-    {
-        "name": "Vimeo",
-        "category": "video",
-        "url": "https://vimeo.com/{u}",
-        "error_text": ["404 Not Found"],
-    },
-    {
-        "name": "Behance",
-        "category": "design",
-        "url": "https://www.behance.net/{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Docker Hub",
-        "category": "development",
-        "url": "https://hub.docker.com/u/{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Keybase",
-        "category": "security",
-        "url": "https://keybase.io/{u}",
-        "json_url": "https://keybase.io/_/api/1.0/user/lookup.json?username={u}",
-        "json_probe_key": "them",
-    },
-    {
-        "name": "Spotify",
-        "category": "music",
-        "url": "https://open.spotify.com/user/{u}",
-        "error_status": [404, 500],
-    },
-    {
-        "name": "Medium",
-        "category": "blogging",
-        "url": "https://medium.com/@{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "YouTube",
-        "category": "video",
-        "url": "https://www.youtube.com/@{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Wikipedia",
-        "category": "reference",
-        "json_url": "https://en.wikipedia.org/w/api.php?action=query&list=users&ususers={u}&format=json",
-        "json_probe_key_path": ("query", "users"),
-        "json_probe_check": lambda users: users and "missing" not in users[0],
-        "url": "https://en.wikipedia.org/wiki/User:{u}",
-    },
-    {
-        "name": "HackerNews",
-        "category": "news",
-        "url": "https://news.ycombinator.com/user?id={u}",
-        "error_text": ["No such user."],
-    },
-    {
-        "name": "Roblox",
-        "category": "gaming",
-        "json_url": "https://www.roblox.com/users/profile?username={u}",
-    },
-    {
-        "name": "Flickr",
-        "category": "photos",
-        "url": "https://www.flickr.com/people/{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Slideshare",
-        "category": "reference",
-        "url": "https://www.slideshare.net/{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Bitbucket",
-        "category": "development",
-        "url": "https://bitbucket.org/{u}/",
-        "error_status": [404],
-    },
-    {
-        "name": "Buzzfeed",
-        "category": "news",
-        "url": "https://www.buzzfeed.com/{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Patreon",
-        "category": "funding",
-        "url": "https://www.patreon.com/{u}",
-        "error_status": [404],
-    },
-    {
-        "name": "Linktree",
-        "category": "social",
-        "json_url": "https://linktr.ee/overview/profiles/{u}/anonymous",
-    },
-]
+logger = logging.getLogger("osent.sites")
+
+_SITES_FILE = os.path.join(os.path.dirname(__file__), "sites.json")
+
+with open(_SITES_FILE, encoding="utf-8") as _fh:
+    SITES = json.load(_fh)
+
+SITES_BY_NAME = {site["name"]: site for site in SITES}
+
+LOGIN_REQUIRED_MESSAGE = "the platform blocks anonymous checks; manual review needed"
 
 
 def build_url(template, username):
@@ -188,51 +41,80 @@ def check_site(site, username, fetch_func):
     Returns a result dict with status: found / not_found / error /
     rate_limited, mirroring Holehe's per-module schema.
     """
-    profile_url = build_url(site.get("url", site.get("json_url", "")), username)
+    base = {"name": site["name"], "category": site["category"]}
 
-    if "json_url" in site:
-        probe_url = build_url(site["json_url"], username)
-        response = fetch_func(probe_url)
-        if response.get("error") == "rate_limited":
-            return {"name": site["name"], "status": "rate_limited", "url": profile_url, "category": site["category"]}
-        if not response["ok"]:
-            return {"name": site["name"], "status": "error", "url": profile_url, "category": site["category"], "message": response.get("message", "")}
-        found = False
-        if "json_probe_key" in site:
-            found = bool(response["json"] and response["json"].get(site["json_probe_key"]))
-        elif "json_probe" in site:
-            found = bool(response["json"]) and isinstance(response["json"], site["json_probe"]) and len(response["json"]) > 0
-        elif "json_probe_key_path" in site:
-            data = response["json"]
-            for key in site["json_probe_key_path"]:
-                data = (data or {}).get(key)
-            found = site["json_probe_check"](data)
+    if site.get("requires_login"):
         return {
-            "name": site["name"],
-            "status": "found" if found else "not_found",
-            "url": profile_url,
-            "category": site["category"],
+            **base,
+            "status": "error",
+            "url": build_url(site["url"], username),
+            "message": LOGIN_REQUIRED_MESSAGE,
         }
 
-    response = fetch_func(profile_url)
+    probe = site.get("probe")
+    if probe:
+        return _check_probe(site, probe, username, fetch_func)
+    return _check_html(site, username, fetch_func)
+
+
+def _check_probe(site, probe, username, fetch_func):
+    base = {"name": site["name"], "category": site["category"]}
+    profile_url = build_url(site["url"], username)
+    response = fetch_func(build_url(probe["url"], username))
+
     if response.get("error") == "rate_limited":
-        return {"name": site["name"], "status": "rate_limited", "url": profile_url, "category": site["category"]}
+        return {**base, "status": "rate_limited", "url": profile_url}
     if response["status"] is None:
-        return {"name": site["name"], "status": "error", "url": profile_url, "category": site["category"], "message": response.get("message", "")}
+        return {**base, "status": "error", "url": profile_url, "message": response.get("message", "")}
+    if response["status"] in site.get("not_found_status", []) or response["status"] == 404:
+        return {**base, "status": "not_found", "url": profile_url}
+
+    if not response["ok"] or not isinstance(response["json"], (dict, list)):
+        return {**base, "status": "error", "url": profile_url, "message": response.get("message", "")}
+
+    found = _probe_found(probe, response["json"])
+    return {**base, "status": "found" if found else "not_found", "url": profile_url}
+
+
+def _probe_found(probe, data):
+    probe_type = probe["type"]
+    if probe_type == "json_list":
+        return isinstance(data, list) and len(data) > 0
+    if probe_type == "json_key":
+        return isinstance(data, dict) and bool(data.get(probe["present_key"]))
+    if probe_type == "json_key_path":
+        node = data
+        for key in probe["path"]:
+            node = (node or {}).get(key) if isinstance(node, dict) else None
+        if not isinstance(node, list) or not node:
+            return False
+        return probe["missing_key"] not in node[0]
+    logger.warning("Unknown probe type: %s", probe_type)
+    return False
+
+
+def _check_html(site, username, fetch_func):
+    base = {"name": site["name"], "category": site["category"]}
+    profile_url = build_url(site["url"], username)
+    response = fetch_func(profile_url)
+
+    if response.get("error") == "rate_limited":
+        return {**base, "status": "rate_limited", "url": profile_url}
+    if response["status"] is None:
+        return {**base, "status": "error", "url": profile_url, "message": response.get("message", "")}
 
     status = response["status"]
-    error_statuses = site.get("error_status", [])
-    if isinstance(error_statuses, int):
-        error_statuses = [error_statuses]
-    if status in error_statuses:
-        verdict = "not_found"
-    elif status >= 400:
-        verdict = "error"
-    else:
-        text = response.get("text", "")
-        markers = list(site.get("error_text") or []) + list(site.get("not_found_text") or [])
-        if any(marker.lower() in text.lower() for marker in markers):
-            verdict = "not_found"
-        else:
-            verdict = "found"
-    return {"name": site["name"], "status": verdict, "url": profile_url, "category": site["category"]}
+    if status in site.get("error_status", []) or status in site.get("not_found_status", []):
+        return {**base, "status": "not_found", "url": profile_url}
+    if status >= 400:
+        return {**base, "status": "error", "url": profile_url, "message": f"HTTP {status}"}
+
+    text = response.get("text", "")
+    markers = list(site.get("error_text") or []) + list(site.get("not_found_text") or [])
+    if any(marker.lower() in text.lower() for marker in markers):
+        return {**base, "status": "not_found", "url": profile_url}
+
+    if site.get("fingerprint") and username.lower() not in text.lower():
+        return {**base, "status": "error", "url": profile_url, "message": "no confirming fingerprint in page"}
+
+    return {**base, "status": "found", "url": profile_url}

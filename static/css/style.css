@@ -468,3 +468,18 @@ body {
 }
 .loading { color: var(--text-muted); padding: 1rem; text-align: center; }
 .search-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Export toolbar */
+.export-buttons { margin-inline-start: auto; display: flex; gap: 0.5rem; }
+.export-btn {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--accent-color);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.export-btn:hover { background: rgba(59, 130, 246, 0.3); }
+.results-header { display: flex; align-items: center; gap: 0.75rem; }
+.result-note { color: var(--text-muted); font-weight: 400; }

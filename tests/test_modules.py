@@ -19,47 +19,110 @@ def resp(status=200, text="", json_data=None, error=None, headers=None):
 
 
 class TestSiteCheck:
-    SITE = {"name": "Example", "category": "test", "url": "https://example.com/{u}", "error_status": 404}
+    BASE = {"name": "Example", "category": "test", "url": "https://example.com/{u}"}
 
     def test_found(self):
-        result = check_site(self.SITE, "alice", lambda url: resp(200, "<html>profile</html>"))
+        site = {**self.BASE, "error_status": [404]}
+        result = check_site(site, "alice", lambda url: resp(200, "<html>profile</html>"))
         assert result["status"] == "found"
         assert result["url"] == "https://example.com/alice"
 
     def test_not_found_status(self):
-        result = check_site(self.SITE, "alice", lambda url: resp(404))
+        site = {**self.BASE, "error_status": [404]}
+        result = check_site(site, "alice", lambda url: resp(404))
         assert result["status"] == "not_found"
 
     def test_not_found_marker(self):
-        site = {**self.SITE, "error_status": [], "error_text": ["Page not found"]}
+        site = {**self.BASE, "not_found_text": ["Page not found"]}
         result = check_site(site, "alice", lambda url: resp(200, "Page not found"))
         assert result["status"] == "not_found"
 
     def test_error_status(self):
-        site = {**self.SITE, "error_status": []}
-        result = check_site(site, "alice", lambda url: resp(500))
+        result = check_site(self.BASE, "alice", lambda url: resp(500))
         assert result["status"] == "error"
 
     def test_rate_limited(self):
-        result = check_site(self.SITE, "alice", lambda url: resp(429, error="rate_limited"))
+        result = check_site(self.BASE, "alice", lambda url: resp(429, error="rate_limited"))
         assert result["status"] == "rate_limited"
 
     def test_network_error(self):
-        result = check_site(self.SITE, "alice", lambda url: resp(status=None, error="network"))
+        result = check_site(self.BASE, "alice", lambda url: resp(status=None, error="network"))
         assert result["status"] == "error"
 
-    def test_json_probe(self):
+    def test_fingerprint_rejects_login_wall(self):
+        site = {**self.BASE, "fingerprint": True}
+        result = check_site(site, "alice", lambda url: resp(200, "<html>please log in</html>"))
+        assert result["status"] == "error"
+        assert "fingerprint" in result["message"]
+
+    def test_fingerprint_accepts_username_in_page(self):
+        site = {**self.BASE, "fingerprint": True}
+        result = check_site(site, "alice", lambda url: resp(200, "<html>welcome alice</html>"))
+        assert result["status"] == "found"
+
+    def test_requires_login(self):
+        site = {**self.BASE, "requires_login": True}
+        result = check_site(site, "alice", lambda url: resp())
+        assert result["status"] == "error"
+        assert "anonymous" in result["message"]
+
+    def test_probe_json_key(self):
         site = {
-            "name": "JsonSite",
-            "category": "test",
+            "name": "JsonKey", "category": "test",
             "url": "https://example.com/{u}",
-            "json_url": "https://api.example.com/{u}",
-            "json_probe_key": "them",
+            "probe": {"type": "json_key", "url": "https://api.example.com/{u}", "present_key": "them"},
         }
         found = check_site(site, "alice", lambda url: resp(200, json_data={"them": {"id": 1}}))
         assert found["status"] == "found"
         missing = check_site(site, "alice", lambda url: resp(200, json_data={"them": None}))
         assert missing["status"] == "not_found"
+
+    def test_probe_json_list(self):
+        site = {
+            "name": "JsonList", "category": "test",
+            "url": "https://example.com/{u}",
+            "probe": {"type": "json_list", "url": "https://api.example.com/{u}"},
+        }
+        found = check_site(site, "alice", lambda url: resp(200, json_data=[{"id": 1}]))
+        assert found["status"] == "found"
+        missing = check_site(site, "alice", lambda url: resp(200, json_data=[]))
+        assert missing["status"] == "not_found"
+
+    def test_probe_json_key_path_wikipedia(self):
+        site = {
+            "name": "Wiki", "category": "test",
+            "url": "https://example.com/{u}",
+            "probe": {
+                "type": "json_key_path",
+                "url": "https://api.example.com/{u}",
+                "path": ["query", "users"],
+                "missing_key": "missing",
+            },
+        }
+        found = check_site(site, "alice", lambda url: resp(200, json_data={"query": {"users": [{"name": "Alice"}]}}))
+        assert found["status"] == "found"
+        missing = check_site(site, "alice", lambda url: resp(200, json_data={"query": {"users": [{"missing": ""}]}}))
+        assert missing["status"] == "not_found"
+
+    def test_sites_json_is_loaded_and_valid(self):
+        from osent.sites import SITES
+        assert len(SITES) >= 20
+        for site in SITES:
+            assert site["name"] and site["category"] and (site.get("url") or site.get("probe"))
+
+
+class TestUsernameStream:
+    def test_stream_ends_with_summary(self):
+        from osent.modules import username as username_module
+
+        with mock.patch("osent.modules.username.sites.SITES", [
+            {"name": "A", "category": "t", "url": "https://a.io/{u}", "error_status": [404]},
+            {"name": "B", "category": "t", "url": "https://b.io/{u}", "error_status": [404]},
+        ]), mock.patch("osent.modules.username.fetch", return_value=resp(200, "alice on a")):
+            events = list(username_module.scan_stream("alice"))
+        assert events[-1]["event"] == "summary"
+        assert events[-1]["data"]["total_checked"] == 2
+        assert events[-1]["data"]["found_count"] == 2
 
 
 class TestBitcoin:
@@ -72,6 +135,7 @@ class TestBitcoin:
             "mempool_stats": {"funded_txo_sum": 0, "spent_txo_sum": 0, "tx_count": 0},
         }
         txs = [{"txid": "abc", "size": 250, "vout": [{"value": 12_345}], "status": {"confirmed": True, "block_time": 1700000000}}]
+
         def fake_fetch(url):
             if "/txs" in url:
                 return resp(200, json_data=txs)
