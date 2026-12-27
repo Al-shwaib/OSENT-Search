@@ -1,254 +1,132 @@
-# 🔍 OSENT Search | أداة البحث الاستخباراتي المفتوح
+# 🔍 OSENT Search | Open Source Intelligence Tool
 
 <div dir="rtl">
 
-## 🌟 نظرة عامة
-OSENT Search هي أداة قوية للبحث الاستخباراتي مفتوح المصدر (OSINT) تتيح للمستخدمين جمع وتحليل المعلومات من مصادر متعددة بواجهة عربية سهلة الاستخدام.
-
-![واجهة البرنامج](img/interface.png)
-
-### ✨ المميزات الرئيسية
-
-#### 🔍 خيارات البحث المتعددة
-- **البحث عن البريد الإلكتروني 📧**
-  - فحص وجود الحساب على منصات التواصل الاجتماعي
-  - البحث عن تسريبات البيانات
-  - البحث في قواعد بيانات WikiLeaks
-  - تحليل البريد الإلكتروني
-
-- **البحث عن أرقام الهواتف 📱**
-  - تحديد الدولة والمنطقة
-  - معلومات شركة الاتصالات
-  - البحث عن الحسابات المرتبطة
-  - فحص تطبيقات المراسلة
-
-- **البحث عن الأشخاص 👤**
-  - البحث في الشبكات الاجتماعية
-  - البحث عن الصور المرتبطة
-  - المعلومات الشخصية المتاحة
-  - الروابط والحسابات المرتبطة
-
-- **البحث عن عناوين MAC 🌐**
-  - تحديد الشركة المصنعة
-  - نوع الجهاز
-  - معلومات الشبكة
-
-- **البحث عن عناوين IP 🔍**
-  - تحديد الموقع الجغرافي
-  - معلومات مزود الخدمة
-  - فحص القوائم السوداء
-  - تحليل سمعة العنوان
-
-- **البحث عن محافظ البيتكوين ₿**
-  - تتبع المعاملات
-  - تحليل الرصيد
-  - العناوين المرتبطة
-  - تاريخ المعاملات
-
-- **البحث عن عناوين IPv6 🌍**
-  - تحديد نطاق الشبكة
-  - معلومات التسجيل
-  - تحليل البنية التحتية
-
-- **البحث عن أسماء المستخدمين 🔎**
-  - البحث عبر المنصات المختلفة
-  - تحليل أنماط الاستخدام
-  - ربط الحسابات المتعددة
-  - تاريخ النشاط
-
-- **البحث عن المواقع 🌐**
-  - معلومات الخادم والاستضافة
-  - تسجيلات دخول العملاء والموظفين
-  - عناوين البريد الإلكتروني للشركة
-  - النطاقات الفرعية
-
-- **البحث عن الشركات 🏢**
-  - معلومات السجل التجاري
-  - بيانات الموظفين
-  - العلاقات التجارية
-  - التقارير المالية
-
-### 💫 مميزات تقنية
-- واجهة مستخدم عربية سهلة الاستخدام
-- تصميم متجاوب يعمل على جميع الأجهزة
-- دعم الوضع المظلم/الفاتح
-- معالجة متوازية للطلبات
-- تنسيق النتائج بشكل منظم وجميل
-- حماية وتشفير البيانات الحساسة
-
-### 🚀 كيفية البدء
-
-#### متطلبات النظام
-- Python 3.8+
-- متصفح حديث
-- اتصال إنترنت
-
-#### التثبيت
-1. استنسخ المستودع:
-```bash
-git clone https://github.com/yourusername/OSENT-Search.git
-```
-
-2. انتقل إلى مجلد المشروع:
-```bash
-cd OSENT-Search
-```
-
-3. قم بتثبيت المتطلبات:
-```bash
-pip install -r requirements.txt
-```
-
-4. قم بتشغيل التطبيق:
-```bash
-python app.py
-```
-
-5. افتح المتصفح على العنوان:
-```
-http://localhost:5000
-```
-
-### 🛡️ الخصوصية والأمان
-- تشفير جميع البيانات المنقولة
-- عدم تخزين أي معلومات حساسة
-- احترام سياسات الخصوصية للمنصات
-- تقييد معدل الطلبات لمنع إساءة الاستخدام
-
-### 📝 المساهمة
-نرحب بمساهماتكم! إذا كنت ترغب في المساهمة:
-1. افتح Issue جديد
-2. قم بعمل Fork للمشروع
-3. أنشئ فرع جديد لميزتك
-4. قم بإرسال Pull Request
-
-### 📜 الترخيص
-هذا المشروع مرخص تحت رخصة MIT - انظر ملف [LICENSE](LICENSE) للتفاصيل.
-
+## نظرة عامة
+OSENT Search هي أداة بحث استخباراتي مفتوح المصدر (OSINT) تتيح جمع المعلومات من مصادر عامة متعددة عبر واجهة ويب عربية سهلة الاستخدام أو واجهة سطر أوامر. تعتمد الأداة على مصادر عامة فقط ولا تخزن أي بيانات.
 
 </div>
 
 ---
 
-# 🔍 OSENT Search | Open Source Intelligence Tool
-
 ## 🌟 Overview
-OSENT Search is a powerful Open Source Intelligence (OSINT) tool that enables users to gather and analyze information from multiple sources with an Arabic-friendly interface.
 
-### ✨ Key Features
+OSENT Search looks up emails, phone numbers, usernames, IP/MAC/IPv6 addresses,
+Bitcoin wallets, websites, companies, and person names across public data
+sources, using only free, key-less APIs and open web pages.
 
-#### 🔍 Multiple Search Options
-- **Email Search**
-  - Social media account verification
-  - Data breach checks
-  - WikiLeaks database search
-  - Email analysis
+![Interface](img/interface.png)
 
-- **Phone Number Search**
-  - Country and region identification
-  - Carrier information
-  - Associated accounts
-  - Messaging apps verification
+### ✨ Features
 
-- **Person Search**
-  - Social network search
-  - Image search
-  - Available personal information
-  - Linked accounts
+| Search type | What it does |
+|---|---|
+| **Email** | Gravatar existence, GitHub account linked by email, manual review links (HIBP, WikiLeaks, GitHub commits) |
+| **Phone** | Country, carrier, timezones, number type (via `phonenumbers`), WhatsApp/Telegram/Truecaller links |
+| **Person** | Derives candidate usernames from a name and scans platforms, plus search-engine leads |
+| **Username** | Sherlock-style scan of 26 platforms with concurrent requests and not-found markers |
+| **MAC** | Vendor/OUI lookup via macvendors.com |
+| **IP (v4)** | Geo, ISP, ASN, reverse DNS, proxy/hosting flags via ip-api.com, reputation links |
+| **IPv6** | Scope analysis (global, link-local, 6to4, Teredo, IPv4-mapped) plus geo/ISP lookup |
+| **Bitcoin** | Balance, received/sent totals, transaction count and recent txs via Blockstream Esplora, with full checksum validation (base58check + bech32) |
+| **Website** | WHOIS, HTTPS, security headers, title, on-page emails, login pages, robots.txt |
+| **Company** | Clearbit name→domain autocomplete, WHOIS per match, registry links (OpenCorporates, LinkedIn, Crunchbase) |
 
-- **MAC Address Search**
-  - Manufacturer identification
-  - Device type
-  - Network information
+Every check returns a uniform schema:
 
-- **IP Address Search**
-  - Geolocation
-  - ISP information
-  - Blacklist check
-  - Reputation analysis
+```
+status: found | not_found | error | rate_limited
+```
 
-- **Bitcoin Wallet Search**
-  - Transaction tracking
-  - Balance analysis
-  - Linked addresses
-  - Transaction history
+A failing or rate-limited source never breaks a whole search.
 
-- **IPv6 Address Search**
-  - Network range identification
-  - Registration information
-  - Infrastructure analysis
+### 💫 Technical design
 
-- **Username Search**
-  - Cross-platform search
-  - Usage pattern analysis
-  - Multiple account linking
-  - Activity history
+- **Resilient HTTP layer** (`osent/http.py`): thread-local `requests` sessions, retries with backoff on 429/5xx, per-request timeouts, realistic User-Agent, and a small per-worker stagger to stay polite.
+- **Declarative site definitions** (`osent/sites.py`): each platform declares how to build its profile URL and how to detect "not found" (status codes and/or page-text markers), inspired by Sherlock/WhatsMyName. JSON probes are used where HTML is unreliable (GitLab, Keybase, Wikipedia, Reddit).
+- **Concurrency**: a bounded `ThreadPoolExecutor` runs all platform checks in parallel and captures per-site errors.
+- **Validation** (`osent/validators.py`): strict input validation, including full Bitcoin base58check and BIP-173/350 bech32 checksums, to prevent false positives before any network call.
+- **Flask API** (`app.py`): `GET /`, `GET /api/health`, `GET /api/types`, `POST /api/search` with per-minute rate limiting; errors are returned as structured JSON.
+- **CLI** (`cli.py`): same engine as the web app, with `pretty`, `json`, and `csv` output.
 
-- **Website Search**
-  - Server and hosting information
-  - Client and employee logins
-  - Company email addresses
-  - Subdomains
+```
+osent/
+├── core.py          # type detection + dispatch
+├── http.py          # session, retries, concurrency
+├── sites.py         # declarative platform definitions
+├── validators.py    # input validation (email, MAC, BTC, IP, ...)
+└── modules/
+    ├── email.py  ├── phone.py  ├── person.py  ├── username.py
+    ├── mac.py    ├── ip.py     ├── ipv6.py    ├── bitcoin.py
+    ├── website.py └── company.py
+```
 
-- **Company Search**
-  - Business registry information
-  - Employee data
-  - Business relationships
-  - Financial reports
+## 🚀 Getting Started
 
-### 💫 Technical Features
-- Arabic-friendly user interface
-- Responsive design for all devices
-- Dark/Light mode support
-- Parallel request processing
-- Well-formatted results
-- Sensitive data protection
-
-### 🚀 Getting Started
-
-#### System Requirements
+### Requirements
 - Python 3.8+
-- Modern web browser
 - Internet connection
 
-#### Installation
-1. Clone the repository:
+### Installation
 ```bash
-git clone https://github.com/yourusername/OSENT-Search.git
-```
-
-2. Navigate to project directory:
-```bash
+git clone https://github.com/Al-shwaib/OSENT-Search.git
 cd OSENT-Search
-```
-
-3. Install requirements:
-```bash
 pip install -r requirements.txt
 ```
 
-4. Run the application:
+### Run the web app
 ```bash
 python app.py
+# open http://127.0.0.1:5000
 ```
 
-5. Open browser at:
-```
-http://localhost:5000
+Configuration via environment variables: `OSENT_HOST`, `OSENT_PORT`, `OSENT_DEBUG`.
+
+### Use the CLI
+```bash
+python cli.py <query> [-t TYPE] [-o pretty|json|csv] [--only-found] [--region SA]
+
+# examples
+python cli.py 8.8.8.8                          # auto-detects IP lookup
+python cli.py torvalds -t username --only-found
+python cli.py +966501234567 -t phone
+python cli.py user@example.com -t email -o json
+python cli.py github.com -t website -o csv
 ```
 
-### 🛡️ Privacy & Security
-- All transmitted data is encrypted
-- No sensitive information storage
-- Respect for platform privacy policies
-- Rate limiting to prevent abuse
+### API
+```bash
+curl -X POST http://127.0.0.1:5000/api/search \
+  -H 'Content-Type: application/json' \
+  -d '{"query": "torvalds", "type": "username"}'
+```
 
-### 📝 Contributing
-Contributions are welcome! If you'd like to contribute:
+## 🧪 Testing
+
+```bash
+pip install -r requirements-dev.txt
+pytest tests
+```
+
+72 tests cover validators (including Bitcoin checksum vectors), the site
+detection logic with mocked HTTP responses, module parsing, the Flask API,
+and the CLI output formats.
+
+## 🛡️ Privacy & Security
+
+- No API keys or accounts are required; all sources are public.
+- Nothing is stored: results live only in the HTTP response.
+- Requests are rate limited and staggered to respect target platforms.
+- Use this tool only for lawful, authorized research. Respect each
+  platform's terms of service and local privacy laws.
+
+## 📝 Contributing
+
 1. Open a new Issue
 2. Fork the project
 3. Create a feature branch
 4. Submit a Pull Request
 
-### 📜 License
+## 📜 License
+
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
