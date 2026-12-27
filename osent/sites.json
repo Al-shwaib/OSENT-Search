@@ -1,0 +1,181 @@
+[
+  {
+    "name": "GitHub",
+    "category": "development",
+    "url": "https://github.com/{u}",
+    "error_status": [404],
+    "fingerprint": true
+  },
+  {
+    "name": "GitLab",
+    "category": "development",
+    "url": "https://gitlab.com/{u}",
+    "probe": {
+      "type": "json_list",
+      "url": "https://gitlab.com/api/v4/users?username={u}"
+    }
+  },
+  {
+    "name": "Bitbucket",
+    "category": "development",
+    "url": "https://bitbucket.org/{u}/",
+    "probe": {
+      "type": "json_key",
+      "url": "https://api.bitbucket.org/2.0/users/{u}",
+      "present_key": "username"
+    }
+  },
+  {
+    "name": "Reddit",
+    "category": "social",
+    "url": "https://www.reddit.com/user/{u}",
+    "probe": {
+      "type": "json_key",
+      "url": "https://www.reddit.com/user/{u}/about.json",
+      "present_key": "data"
+    },
+    "not_found_status": [404]
+  },
+  {
+    "name": "TikTok",
+    "category": "social",
+    "url": "https://www.tiktok.com/@{u}",
+    "not_found_text": ["Couldn't find this account"],
+    "fingerprint": true
+  },
+  {
+    "name": "Steam",
+    "category": "gaming",
+    "url": "https://steamcommunity.com/id/{u}",
+    "not_found_text": ["The specified profile could not be found"],
+    "fingerprint": true
+  },
+  {
+    "name": "SoundCloud",
+    "category": "music",
+    "url": "https://soundcloud.com/{u}",
+    "not_found_text": ["We can't find that user"],
+    "fingerprint": true
+  },
+  {
+    "name": "Telegram",
+    "category": "messaging",
+    "url": "https://t.me/{u}",
+    "not_found_text": ["<tgme_page_not_found>"],
+    "fingerprint": true
+  },
+  {
+    "name": "Pinterest",
+    "category": "social",
+    "url": "https://www.pinterest.com/{u}/",
+    "error_status": [404],
+    "fingerprint": true
+  },
+  {
+    "name": "Vimeo",
+    "category": "video",
+    "url": "https://vimeo.com/{u}",
+    "error_status": [404]
+  },
+  {
+    "name": "Behance",
+    "category": "design",
+    "url": "https://www.behance.net/{u}",
+    "error_status": [404]
+  },
+  {
+    "name": "Docker Hub",
+    "category": "development",
+    "url": "https://hub.docker.com/u/{u}",
+    "probe": {
+      "type": "json_key",
+      "url": "https://hub.docker.com/v2/users/{u}/",
+      "present_key": "username"
+    }
+  },
+  {
+    "name": "Keybase",
+    "category": "security",
+    "url": "https://keybase.io/{u}",
+    "probe": {
+      "type": "json_key",
+      "url": "https://keybase.io/_/api/1.0/user/lookup.json?username={u}",
+      "present_key": "them"
+    }
+  },
+  {
+    "name": "Spotify",
+    "category": "music",
+    "url": "https://open.spotify.com/user/{u}",
+    "error_status": [404, 500],
+    "fingerprint": true
+  },
+  {
+    "name": "Medium",
+    "category": "blogging",
+    "url": "https://medium.com/@{u}",
+    "error_status": [404],
+    "fingerprint": true
+  },
+  {
+    "name": "Wikipedia",
+    "category": "reference",
+    "url": "https://en.wikipedia.org/wiki/User:{u}",
+    "probe": {
+      "type": "json_key_path",
+      "url": "https://en.wikipedia.org/w/api.php?action=query&list=users&ususers={u}&format=json",
+      "path": ["query", "users"],
+      "missing_key": "missing"
+    }
+  },
+  {
+    "name": "HackerNews",
+    "category": "news",
+    "url": "https://news.ycombinator.com/user?id={u}",
+    "not_found_text": ["No such user."],
+    "fingerprint": true
+  },
+  {
+    "name": "Buzzfeed",
+    "category": "news",
+    "url": "https://www.buzzfeed.com/{u}",
+    "error_status": [404]
+  },
+  {
+    "name": "Patreon",
+    "category": "funding",
+    "url": "https://www.patreon.com/{u}",
+    "error_status": [404]
+  },
+  {
+    "name": "X (Twitter)",
+    "category": "social",
+    "url": "https://x.com/{u}",
+    "error_status": [404],
+    "requires_login": true
+  },
+  {
+    "name": "Instagram",
+    "category": "social",
+    "url": "https://www.instagram.com/{u}/",
+    "error_status": [404],
+    "requires_login": true
+  },
+  {
+    "name": "YouTube",
+    "category": "video",
+    "url": "https://www.youtube.com/@{u}",
+    "error_status": [404],
+    "requires_login": true
+  },
+  {
+    "name": "Linktree",
+    "category": "social",
+    "url": "https://linktr.ee/{u}",
+    "probe": {
+      "type": "json_key",
+      "url": "https://linktr.ee/overview/profiles/{u}/anonymous",
+      "present_key": "data"
+    }
+  }
+]
