@@ -54,6 +54,39 @@ class TestApi:
         response = client.post("/api/search", json={"query": "user@example.com"})
         assert response.get_json()["type"] == "email"
 
+    def test_stream_requires_username(self, client):
+        response = client.post("/api/search/stream", json={"query": "an invalid username!!", "type": "username"})
+        assert response.status_code == 400
+        assert response.get_json()["error"] == "invalid_username"
+
+    def test_stream_rejects_unsupported_type(self, client):
+        response = client.post("/api/search/stream", json={"query": "8.8.8.8", "type": "ip"})
+        assert response.status_code == 400
+        assert response.get_json()["error"] == "unsupported"
+
+    def test_stream_emits_site_events_then_summary(self, client, monkeypatch):
+        events = [{"event": "site", "data": {"name": "A", "status": "found", "url": "https://a.io/x", "category": "t"}}]
+
+        def fake_stream(username):
+            yield from events
+            yield {"event": "summary", "data": {"username": username, "total_checked": 1, "found_count": 1, "results": []}}
+
+        monkeypatch.setattr("osent.modules.username.scan_stream", fake_stream)
+        response = client.post("/api/search/stream", json={"query": "torvalds", "type": "username"})
+        assert response.status_code == 200
+        assert response.mimetype == "text/event-stream"
+        body = response.get_data(as_text=True)
+        assert "event: start" in body
+        assert "event: site" in body
+        assert "event: summary" in body
+        assert "torvalds" in body
+
+    def test_rate_limit_per_ip(self, client):
+        payload = {"query": "+14155552671", "type": "phone"}
+        codes = [client.post("/api/search", json=payload).status_code for _ in range(35)]
+        assert codes[0] == 200
+        assert codes[-1] == 429
+
 
 class TestCli:
     def test_invalid_flag_handled(self, capsys):
